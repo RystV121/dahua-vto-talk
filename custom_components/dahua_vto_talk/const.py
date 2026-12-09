@@ -34,7 +34,7 @@ CALL_STATES = [CALL_IDLE, CALL_RINGING, CALL_ANSWERED]
 RINGTONES = ["dingdong", "bells", "marimba", "drop", "harp", "off"]
 
 # language of the card's quick replies spoken at the gate (TTS language codes)
-REPLY_LANGUAGES = ["pl", "en", "de", "es", "it"]
+REPLY_LANGUAGES = ["pl", "en", "de", "es", "it", "fr"]
 
 # what the "courier autopilot" switch says at the gate when someone rings
 COURIER_AUTO_TEXT = {
@@ -43,6 +43,7 @@ COURIER_AUTO_TEXT = {
     "de": "Guten Tag. Bitte legen Sie das Paket vor die Tür. Danke!",
     "es": "Hola. Por favor, deje el paquete en la puerta. ¡Gracias!",
     "it": "Buongiorno. Per favore lasci il pacco davanti alla porta. Grazie!",
+    "fr": "Bonjour. Veuillez laisser le colis devant la porte. Merci !",
 }
 # seconds between the ring and the message: let the courier step back from the button
 COURIER_AUTO_DELAY = 2.0
@@ -112,6 +113,11 @@ REPLY_TEXT = {
         "leave": "Per favore lasci il pacco davanti alla porta. Grazie!",
         "coming": "Buongiorno, arrivo subito.",
     },
+    "fr": {
+        "courier": "Le portail est ouvert. Veuillez laisser le colis devant la porte. Merci !",
+        "leave": "Veuillez laisser le colis devant la porte. Merci !",
+        "coming": "Bonjour, j'arrive tout de suite.",
+    },
 }
 
 # texts for the household (notification, speakers): Home Assistant's language
@@ -160,6 +166,15 @@ HOUSE_TEXT = {
         "coming": "Arrivo subito",
         "open": "Apri cancello",
         "auto": "Ha risposto la risposta automatica per il corriere",
+    },
+    "fr": {
+        "ringing": "Quelqu'un est devant le portail",
+        "announce": "Quelqu'un est devant le portail.",
+        "courier": "Faites entrer le livreur",
+        "leave": "Laissez au portail",
+        "coming": "J'arrive",
+        "open": "Ouvrir le portail",
+        "auto": "L'autopilote livreur a répondu",
     },
 }
 

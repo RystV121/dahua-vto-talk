@@ -1,0 +1,357 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Poste de rue Dahua (VTO)",
+        "description": "Adresse et identifiants du poste de rue lui-même (les mêmes que sur sa page web).",
+        "data": {
+          "host": "Adresse (IP)",
+          "username": "Nom d'utilisateur",
+          "password": "Mot de passe",
+          "onvif_username": "Identifiant séparé pour la conversation (utilisateur ONVIF)",
+          "onvif_password": "Mot de passe de cet utilisateur ONVIF",
+          "no_http_api": "Sans l'API HTTP (conversation uniquement)",
+          "rtsp_port": "Port RTSP",
+          "http_port": "Port HTTP",
+          "channel": "Canal"
+        },
+        "data_description": {
+          "onvif_username": "Laissez vide si le même identifiant fonctionne partout. Renseignez-le lorsque le poste de rue tient une liste « Utilisateurs ONVIF » distincte avec un autre mot de passe, par ex. un firmware récent 4.800 : saisissez le compte de la page web ci-dessus et le compte ONVIF ici.",
+          "onvif_password": "Uniquement avec l'identifiant ONVIF séparé.",
+          "no_http_api": "À cocher uniquement lorsque le poste de rue refuse l'identifiant de l'API HTTP alors que la conversation fonctionne. L'intégration ne règle alors pas elle-même l'audio et ne prend pas d'images pour l'historique : réglez une fois le codec audio sur G.711A, 8000 Hz sur la page web du poste de rue."
+        }
+      },
+      "reconfigure": {
+        "title": "Modifier les réglages du poste de rue",
+        "data": {
+          "host": "Adresse (IP)",
+          "username": "Nom d'utilisateur",
+          "password": "Mot de passe",
+          "onvif_username": "Identifiant séparé pour la conversation (utilisateur ONVIF)",
+          "onvif_password": "Mot de passe de cet utilisateur ONVIF",
+          "no_http_api": "Sans l'API HTTP (conversation uniquement)",
+          "rtsp_port": "Port RTSP",
+          "http_port": "Port HTTP",
+          "channel": "Canal"
+        },
+        "data_description": {
+          "onvif_username": "Laissez vide si le même identifiant fonctionne partout. Renseignez-le lorsque le poste de rue tient une liste « Utilisateurs ONVIF » distincte avec un autre mot de passe, par ex. un firmware récent 4.800 : saisissez le compte de la page web ci-dessus et le compte ONVIF ici.",
+          "onvif_password": "Uniquement avec l'identifiant ONVIF séparé.",
+          "no_http_api": "À cocher uniquement lorsque le poste de rue refuse l'identifiant de l'API HTTP alors que la conversation fonctionne. L'intégration ne règle alors pas elle-même l'audio et ne prend pas d'images pour l'historique : réglez une fois le codec audio sur G.711A, 8000 Hz sur la page web du poste de rue."
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Impossible de joindre le poste de rue via RTSP.",
+      "invalid_auth": "Le poste de rue a refusé le nom d'utilisateur ou le mot de passe.",
+      "no_backchannel": "Le poste de rue n'a pas proposé de piste de conversation ONVIF (backchannel).",
+      "onvif_auth": "Le poste de rue accepte cet identifiant pour l'image, mais le canal de conversation (ONVIF) dispose de sa propre liste d'utilisateurs. Saisissez ci-dessous un utilisateur et un mot de passe ONVIF séparés (Paramètres de l'appareil → Utilisateurs ONVIF sur la page web du poste de rue), ou ajoutez-y un utilisateur avec exactement le même nom et mot de passe.",
+      "http_auth": "La conversation fonctionne (RTSP a accepté l'identifiant), mais le poste de rue a refusé l'identifiant de l'API HTTP que l'intégration utilise pour les réglages audio. Sur la page web du poste de rue, vérifiez : 1. le mode d'authentification réglé sur Mode compatibilité et non sur Mode sécurité (Réseau → Services de base ou Système → Sécurité), 2. MD5 sélectionné dans les algorithmes d'authentification, 3. le service CGI activé (Système → Sécurité → Service système). Redémarrez ensuite le poste de rue. Ci-dessus, utilisez le compte de la page web (généralement admin). Si rien ne fonctionne, cochez « Sans l'API HTTP (conversation uniquement) » ci-dessous et réglez le codec audio sur G.711A sur la page web du poste de rue.",
+      "invalid_onvif_auth": "Le poste de rue a refusé l'identifiant ONVIF séparé. Vérifiez le nom et le mot de passe dans la liste des utilisateurs ONVIF sur la page web du poste de rue."
+    },
+    "abort": {
+      "already_configured": "Déjà configuré",
+      "reconfigure_successful": "Enregistré"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Réglages de la conversation",
+        "data": {
+          "force_codec_before_talk": "Régler G.711A 8 kHz avant chaque conversation",
+          "watchdog_interval": "Intervalle du chien de garde du codec (s)",
+          "cancel_call_entity": "Bouton qui annule l'appel du VTO (appuyé avant de parler)",
+          "packet_bytes": "Taille des paquets RTP (octets)",
+          "zero_timestamp": "Horodatage RTP toujours à 0 (style go2rtc)",
+          "l16_little_endian": "L16 little-endian (uniquement si le VTO reste en L16)",
+          "setup_receive_audio": "Effectuer aussi le SETUP de la piste du micro du portillon",
+          "subtype": "Flux RTSP (0 principal, 1 secondaire)",
+          "restore_codec_after_talk": "Restaurer le codec d'origine après la conversation (pour DMSS)",
+          "fix_sub_stream_audio": "Audio du flux secondaire : G.711A aussi (pour un aperçu WebRTC)",
+          "ring_entity": "Entité de sonnette (affiche la fenêtre d'appel)",
+          "ring_timeout": "Délai d'attente de la sonnerie (s)",
+          "notify_services": "Notification sur le téléphone quand quelqu'un sonne",
+          "notify_open_view": "Tableau de bord ouvert en touchant la notification",
+          "loud_ring": "Sonnerie forte (malgré le mode silencieux)",
+          "open_door_entity": "Ce qui ouvre le portail (pour les boutons de la notification)",
+          "announce_players": "Sonnette sur les haut-parleurs",
+          "announce_message": "Message sur les haut-parleurs",
+          "ring_snapshots": "Enregistrer une image du poste de rue à chaque sonnerie (historique)"
+        },
+        "data_description": {
+          "packet_bytes": "1024 correspond à ce que go2rtc envoie aux sonnettes Dahua. Plus petit = délai réduit.",
+          "cancel_call_entity": "Par exemple le bouton « Annuler l'appel » de l'intégration Dahua.",
+          "restore_codec_after_talk": "Si DMSS grésille en G.711A : G.711A uniquement pendant que Home Assistant parle. Désactive le chien de garde du codec.",
+          "fix_sub_stream_audio": "Les lecteurs WebRTC ne peuvent pas lire le son PCM 16 kHz par défaut du VTO. Maintient l'audio du flux secondaire (subtype=1) activé et en G.711A 8 kHz.",
+          "ring_entity": "Lorsqu'elle s'active (binary_sensor/input_boolean/switch), se déclenche (event) ou change (sensor), chaque écran Home Assistant ouvert avec la carte chargée affiche la fenêtre d'appel. Par ex. le capteur de sonnette/bouton de l'intégration Dahua.",
+          "notify_services": "Téléphones équipés de l'application Home Assistant. Vous recevez une image du portail et des boutons : Laisser devant la porte, Je descends, et, si le portail est configuré ci-dessous, également Faites entrer le livreur et Ouvrir le portail (l'iPhone demande d'abord Face ID).",
+          "notify_open_view": "Par exemple lovelace/doorbell, la vue contenant la carte. Le téléphone l'ouvre avec la fenêtre d'appel, ce qui vous permet de répondre immédiatement. Vide = l'application s'ouvre normalement.",
+          "loud_ring": "Sonne comme un appel même si le téléphone est en mode silencieux ou Ne pas déranger : alerte critique sur iPhone (autoriser « Alertes critiques » pour l’app Home Assistant), sonnerie d’alarme sur Android. Continue jusqu’à ce que quelqu’un réponde.",
+          "open_door_entity": "Un bouton, une serrure, un script ou un interrupteur qui ouvre le portail. Sans cela, la notification n'a aucun bouton d'ouverture.",
+          "announce_players": "Haut-parleurs (Sonos, Google, Alexa…) qui annoncent un message TTS quand quelqu'un sonne.",
+          "announce_message": "Vide = « Quelqu'un est au portail. » dans la langue de Home Assistant.",
+          "ring_snapshots": "Les images sont placées dans le dossier média (Média → Mes médias → dahua_vto_talk), les 50 dernières sont conservées."
+        }
+      }
+    }
+  },
+  "entity": {
+    "button": {
+      "test_tone": {
+        "name": "Tonalité de test"
+      },
+      "test_tone_http": {
+        "name": "Tonalité de test (postAudio HTTP)"
+      },
+      "test_tone_small_packets": {
+        "name": "Tonalité de test (paquets de 20 ms)"
+      },
+      "fix_codec": {
+        "name": "Régler le codec G.711A maintenant"
+      },
+      "stop_talk": {
+        "name": "Arrêter de parler"
+      }
+    },
+    "sensor": {
+      "talk_status": {
+        "name": "Conversation",
+        "state": {
+          "idle": "Inactif",
+          "connecting": "Connexion en cours",
+          "talking": "En conversation",
+          "playing": "Lecture en cours",
+          "error": "Erreur"
+        }
+      },
+      "main_codec": {
+        "name": "Codec audio du flux principal"
+      },
+      "backchannel_format": {
+        "name": "Format de la piste de conversation"
+      },
+      "sub_stream_audio": {
+        "name": "Son du flux secondaire"
+      },
+      "talk_report": {
+        "name": "Rapport de carte : conversation"
+      },
+      "preview_report": {
+        "name": "Rapport de carte : aperçu"
+      },
+      "codec_reverts": {
+        "name": "Restaurations de codec"
+      },
+      "call_state": {
+        "name": "Appel",
+        "state": {
+          "idle": "Inactif",
+          "ringing": "Sonnerie",
+          "answered": "Répondu"
+        }
+      },
+      "last_ring": {
+        "name": "Dernière sonnerie",
+        "state_attributes": {
+          "outcome": {
+            "name": "Résultat",
+            "state": {
+              "missed": "Manquée",
+              "answered": "Répondue",
+              "declined": "Refusée",
+              "auto": "Pilote automatique livreur",
+              "courier": "Livreur autorisé à entrer",
+              "leave": "Laissé devant la porte",
+              "coming": "Je descends",
+              "open": "Portail ouvert"
+            }
+          }
+        }
+      }
+    },
+    "switch": {
+      "keep_codec": {
+        "name": "Conserver le codec G.711A"
+      },
+      "courier_auto": {
+        "name": "Pilote automatique livreur"
+      },
+      "notify_phone": {
+        "name": "Notifications de sonnerie sur le téléphone"
+      },
+      "announce": {
+        "name": "Sonnette sur les haut-parleurs"
+      }
+    },
+    "number": {
+      "talk_gain": {
+        "name": "Gain de conversation"
+      },
+      "preview_gain": {
+        "name": "Amplification du son d'aperçu"
+      },
+      "ring_volume": {
+        "name": "Volume de la sonnerie"
+      }
+    },
+    "select": {
+      "ringtone": {
+        "name": "Sonnerie",
+        "state": {
+          "dingdong": "Ding-dong",
+          "bells": "Cloches",
+          "marimba": "Marimba",
+          "drop": "Gouttes",
+          "harp": "Harpe",
+          "off": "Désactivé"
+        }
+      },
+      "reply_language": {
+        "name": "Langue du message au portail",
+        "state": {
+          "pl": "Polonais",
+          "en": "Anglais",
+          "de": "Allemand",
+          "es": "Espagnol",
+          "it": "Italien",
+          "fr": "Français"
+        }
+      }
+    }
+  },
+  "services": {
+    "play_test_tone": {
+      "name": "Jouer une tonalité de test",
+      "description": "Émet des bips dans le haut-parleur du portillon pour vérifier le canal de conversation.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Entrée de configuration",
+          "description": "Nécessaire uniquement avec plusieurs postes de rue."
+        },
+        "seconds": {
+          "name": "Secondes",
+          "description": "Durée"
+        },
+        "frequency": {
+          "name": "Fréquence",
+          "description": "Hz"
+        },
+        "transport": {
+          "name": "Transport",
+          "description": "rtsp = backchannel (recommandé), http = audio.cgi postAudio"
+        },
+        "packet_bytes": {
+          "name": "Octets par paquet",
+          "description": "160/320/512/1024"
+        },
+        "zero_timestamp": {
+          "name": "Horodatage zéro",
+          "description": "style go2rtc"
+        }
+      }
+    },
+    "play_media": {
+      "name": "Lire un média au portillon",
+      "description": "Lit un fichier, une URL ou un TTS dans le haut-parleur du portillon.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Entrée de configuration",
+          "description": "Nécessaire uniquement avec plusieurs postes de rue."
+        },
+        "media_content_id": {
+          "name": "Média",
+          "description": "media-source://... / http(s)://..."
+        }
+      }
+    },
+    "fix_codec": {
+      "name": "Régler le codec G.711A",
+      "description": "Règle l'audio du flux principal en G.711A 8 kHz et rapporte le format de la piste de conversation.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Entrée de configuration",
+          "description": "Nécessaire uniquement avec plusieurs postes de rue."
+        }
+      }
+    },
+    "stop": {
+      "name": "Arrêter de parler",
+      "description": "Ferme le canal de conversation.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Entrée de configuration",
+          "description": "Nécessaire uniquement avec plusieurs postes de rue."
+        }
+      }
+    },
+    "ring": {
+      "name": "Afficher la fenêtre d'appel",
+      "description": "Affiche « quelqu'un sonne » sur chaque écran Home Assistant ouvert ayant la carte chargée.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Poste de rue",
+          "description": "Uniquement avec plusieurs postes de rue."
+        }
+      }
+    },
+    "dismiss": {
+      "name": "Fermer la fenêtre d'appel",
+      "description": "Met fin à la sonnerie / à l'état d'appel et ferme la fenêtre partout.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Poste de rue",
+          "description": "Uniquement avec plusieurs postes de rue."
+        }
+      }
+    },
+    "reply": {
+      "name": "Réponse rapide au portail",
+      "description": "Lit un message prédéfini dans le haut-parleur du poste de rue (comme les boutons de la carte et de la notification). « Faites entrer le livreur » et « Ouvrir le portail » ouvrent le portail défini dans les options de l'intégration.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Poste de rue",
+          "description": "Uniquement avec plusieurs postes de rue."
+        },
+        "reply": {
+          "name": "Réponse",
+          "description": "Quel message."
+        }
+      }
+    },
+    "clear_history": {
+      "name": "Effacer l'historique des sonneries",
+      "description": "Supprime la liste des sonneries et leurs images.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Poste de rue",
+          "description": "Uniquement avec plusieurs postes de rue."
+        }
+      }
+    },
+    "snapshot": {
+      "name": "Prendre une image",
+      "description": "Enregistre une image de la caméra du poste de rue. Pendant une sonnerie (ou jusqu'à 10 minutes après), elle est conservée avec cette sonnerie dans l'historique. Déclenche l'événement dahua_vto_talk_snapshot.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Poste de rue",
+          "description": "Uniquement avec plusieurs postes de rue."
+        },
+        "by": {
+          "name": "Qui l'a prise",
+          "description": "Libellé facultatif, par ex. tablette."
+        }
+      }
+    }
+  },
+  "selector": {
+    "reply": {
+      "options": {
+        "courier": "Faites entrer le livreur",
+        "leave": "Laisser devant la porte",
+        "coming": "Je descends",
+        "open": "Ouvrir le portail"
+      }
+    }
+  }
+}

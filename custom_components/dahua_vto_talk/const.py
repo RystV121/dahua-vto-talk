@@ -58,6 +58,10 @@ DEFAULT_PACKET_BYTES = 1024
 SIGNAL_UPDATE = f"{DOMAIN}_update_{{}}"
 # call state of any door station: survives entry reloads (open pages keep listening)
 SIGNAL_CALL = f"{DOMAIN}_call"
+# a page that listened for calls is gone (its last subscription closed)
+SIGNAL_CALL_CLIENT_GONE = f"{DOMAIN}_call_client_gone"
+# how long a page that answered may be away (reconnecting) before the call ends
+ANSWERED_CLIENT_GRACE_S = 30
 
 TALK_IDLE = "idle"
 TALK_CONNECTING = "connecting"

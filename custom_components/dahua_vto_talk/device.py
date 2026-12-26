@@ -15,11 +15,14 @@ from homeassistant.const import CONF_HOST, CONF_PASSWORD, CONF_USERNAME
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
-from homeassistant.helpers.dispatcher import async_dispatcher_send
+from homeassistant.helpers.dispatcher import async_dispatcher_connect, async_dispatcher_send
 from homeassistant.helpers.event import async_call_later, async_track_time_interval
 from homeassistant.util import dt as dt_util
 
+from .call_clients import is_connected
 from .const import (
+    ANSWERED_CLIENT_GRACE_S,
+    SIGNAL_CALL_CLIENT_GONE,
     COURIER_AUTO_DELAY,
     CONF_NO_HTTP_API,
     rtsp_login,
@@ -165,6 +168,7 @@ class VtoTalkDevice:
         self.call_by: str | None = None
         self.call_source: str | None = None
         self._call_timer = None
+        self._gone_timer = None  # the page that answered left: hang up unless it is back
 
         # state shown by entities
         self.talk_state = TALK_IDLE
@@ -208,6 +212,7 @@ class VtoTalkDevice:
         )
         # first check shortly after start, without delaying setup
         self._unsubs.append(async_call_later(self.hass, 2, self._watchdog))
+        self._unsubs.append(async_dispatcher_connect(self.hass, SIGNAL_CALL_CLIENT_GONE, self._call_client_gone))
         if self.ring_entity:
             from homeassistant.helpers.event import async_track_state_change_event  # noqa: PLC0415
 
@@ -687,6 +692,30 @@ class VtoTalkDevice:
         if self._call_timer is not None:
             self._call_timer()
             self._call_timer = None
+        if self._gone_timer is not None:
+            self._gone_timer()
+            self._gone_timer = None
+
+    @callback
+    def _call_client_gone(self, client: str) -> None:
+        """The page that answered closed its connection (page closed, app
+        switched to another address). Give it time to reconnect; if it does
+        not come back, nobody will ever press "Hang up": end the call, or the
+        next rings would be swallowed as "already talking"."""
+        if self.call_state != CALL_ANSWERED or self.call_by != client or self._gone_timer is not None:
+            return
+
+        @callback
+        def check(_now=None) -> None:
+            self._gone_timer = None
+            if self.call_state != CALL_ANSWERED or self.call_by != client:
+                return
+            if is_connected(self.hass, client):
+                return  # reconnected (Wi-Fi blip, Home Assistant restart)
+            _LOGGER.info("%s: the page that answered is gone, ending the call", self.host)
+            self._set_call(CALL_IDLE)
+
+        self._gone_timer = async_call_later(self.hass, ANSWERED_CLIENT_GRACE_S, check)
 
     @callback
     def _ring_timed_out(self, _now=None) -> None:

@@ -1,5 +1,19 @@
 # Zmiany
 
+## Unreleased
+- **Odebrana rozmowa nie blokuje już kolejnych dzwonków.** Gdy rozmowę odebrano
+  na stronie, którą potem zamknięto (albo aplikację przełączono na inny adres,
+  np. z HTTP na HTTPS), nikt nie naciskał „Rozłącz”. Rozmowa wisiała wtedy jako
+  odebrana do 15 minut, a każdy kolejny dzwonek był pomijany: bez okienka i bez
+  powiadomień. Teraz integracja widzi, że strona, która odebrała, rozłączyła się
+  z HA, i jeśli nie wróci w ciągu 30 s, sama kończy rozmowę.
+
+**English:** an answered call no longer swallows later rings. If the page that
+answered goes away without "Hang up" (closed, or the app switched to another
+address), the call ends once that page has been disconnected for 30 s, instead
+of staying "answered" for 15 minutes with no popup or notification for new
+rings.
+
 ## 0.4.12
 - **Edytor wizualny karty:** kartę ustawiasz w formularzu zamiast w YAML.
   Kamera, furtka, brama, okienko, szybkie odpowiedzi, wyciszanie, przyciski,

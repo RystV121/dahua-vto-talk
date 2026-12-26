@@ -460,6 +460,55 @@ async def test_ring_entity_drives_call_state_and_popup_events(hass: HomeAssistan
     assert hass.states.get(call).state == "idle"
 
 
+async def test_answered_call_ends_when_the_answering_page_leaves(hass: HomeAssistant, vto: FakeVto, hass_ws_client) -> None:
+    """Answered on a phone that then closed the page (or switched the app to
+    another address): nobody presses "Hang up", yet the next ring must ring."""
+    await setup_entry(hass, vto)
+    call = entity(hass, "sensor", "call_state")
+
+    async def page(client_id: str):
+        ws = await hass_ws_client(hass)
+        await ws.send_json({"id": 1, "type": f"{DOMAIN}/subscribe_calls", "client": client_id})
+        assert (await ws.receive_json())["success"]
+        await ws.receive_json()  # current state
+        return ws
+
+    phone = await page("phone-1")
+    wall = await page("wall-1")
+    await hass.services.async_call(DOMAIN, "ring", {}, blocking=True)
+    await phone.send_json({"id": 2, "type": f"{DOMAIN}/call_action", "action": "answer", "client": "phone-1"})
+    while (await phone.receive_json()).get("id") != 2:
+        pass
+    assert hass.states.get(call).state == "answered"
+
+    # another page leaving changes nothing
+    await wall.close()
+    await hass.async_block_till_done()
+    async_fire_time_changed(hass, dt_util.utcnow() + timedelta(seconds=40))
+    await hass.async_block_till_done()
+    assert hass.states.get(call).state == "answered"
+
+    # the phone drops its connection but comes back (Wi-Fi blip): still answered
+    await phone.close()
+    await hass.async_block_till_done()
+    phone = await page("phone-1")
+    async_fire_time_changed(hass, dt_util.utcnow() + timedelta(seconds=80))
+    await hass.async_block_till_done()
+    assert hass.states.get(call).state == "answered"
+
+    # gone for good: the call ends after the grace time and the next ring rings
+    await phone.close()
+    await hass.async_block_till_done()
+    async_fire_time_changed(hass, dt_util.utcnow() + timedelta(seconds=10))
+    await hass.async_block_till_done()
+    assert hass.states.get(call).state == "answered"  # still within the grace time
+    async_fire_time_changed(hass, dt_util.utcnow() + timedelta(seconds=31))
+    await hass.async_block_till_done()
+    assert hass.states.get(call).state == "idle"
+    await hass.services.async_call(DOMAIN, "ring", {}, blocking=True)
+    assert hass.states.get(call).state == "ringing"
+
+
 async def test_ring_times_out_and_services(hass: HomeAssistant, vto: FakeVto) -> None:
     await setup_entry(hass, vto, {"ring_timeout": 20})
     call = entity(hass, "sensor", "call_state")

@@ -23,6 +23,7 @@ from homeassistant.exceptions import HomeAssistantError
 
 from homeassistant.helpers.dispatcher import async_dispatcher_connect
 
+from .call_clients import client_connected, client_disconnected
 from .const import DOMAIN, SIGNAL_CALL
 
 _LOGGER = logging.getLogger(__name__)
@@ -181,7 +182,20 @@ def ws_subscribe_call(hass: HomeAssistant, connection: websocket_api.ActiveConne
     # a domain-wide signal, not the device object: a page that stays open for
     # days keeps hearing the doorbell after options changes, reloads and
     # door stations added later
-    connection.subscriptions[msg_id] = async_dispatcher_connect(hass, SIGNAL_CALL, forward)
+    unsub = async_dispatcher_connect(hass, SIGNAL_CALL, forward)
+    client = msg.get("client")
+    if client:
+        # who is listening: a call answered on a page that then goes away ends
+        client_connected(hass, client)
+
+        @callback
+        def unsubscribe() -> None:
+            unsub()
+            client_disconnected(hass, client)
+
+        connection.subscriptions[msg_id] = unsubscribe
+    else:
+        connection.subscriptions[msg_id] = unsub
     connection.send_result(msg_id)
     for entry in hass.config_entries.async_loaded_entries(DOMAIN):
         forward(entry.runtime_data.call_info())
